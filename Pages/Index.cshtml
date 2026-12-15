@@ -1,10 +1,26 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Playlist du jour";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<h1>Playlist du jour</h1>
+
+<p>Il fait @Model.Temperature °C à Antananarivo.</p>
+<p>Code météo : @Model.CodeMeteo</p>
+<p>Ambiance du jour : <strong>@Model.Ambiance</strong></p>
+<p>Mot-clé Deezer : @Model.MotCle</p>
+
+@if (Model.Morceaux.Count == 0)
+{
+    <p>Les morceaux arrivent juste après, avec le service Deezer.</p>
+}
+else
+{
+    <ul>
+        @foreach (var morceau in Model.Morceaux)
+        {
+            <li>@morceau.Titre - @morceau.Artiste</li>
+        }
+    </ul>
+}
