@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Playlist_meteo.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace Playlist_meteo.Data;
 
-public class PlaylistDbContext : DbContext{
+public class PlaylistDbContext : IdentityDbContext<ApplicationUser>{
     // Le constructeur : c'est par ici qu'EF reçoit la connexion MySQL.
     public PlaylistDbContext(DbContextOptions<PlaylistDbContext> options)
         : base(options)

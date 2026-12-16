@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Playlist_meteo.Data;
 using Pomelo.EntityFrameworkCore.MySql;
+using Microsoft.AspNetCore.Identity;
 
 using Playlist_meteo.Services;
+using Playlist_meteo.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +16,9 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<PlaylistDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
+builder.Services.AddDefaultIdentity<ApplicationUser>()
+    .AddEntityFrameworkStores<PlaylistDbContext>();
+
 // Meteo Service 
 builder.Services.AddHttpClient<MeteoService>();
 
@@ -22,8 +27,12 @@ builder.Services.AddHttpClient<DeezerService>();
 
 builder.Services.AddScoped<AmbianceService>();
 
+
+
 // Création de l'app
 var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
 
 
 
