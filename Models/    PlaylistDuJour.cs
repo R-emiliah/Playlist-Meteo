@@ -4,8 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Playlist_meteo.Models;
 
 [Table("playlists_du_jour")]
-public class PlaylistDuJour
-{
+public class PlaylistDuJour {
     [Key]
     public int Id { get; set; }
 

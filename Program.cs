@@ -17,6 +17,11 @@ builder.Services.AddDbContext<PlaylistDbContext>(options =>
 // Meteo Service 
 builder.Services.AddHttpClient<MeteoService>();
 
+// deezer service
+builder.Services.AddHttpClient<DeezerService>();
+
+builder.Services.AddScoped<AmbianceService>();
+
 // Création de l'app
 var app = builder.Build();
 

@@ -1,0 +1,37 @@
+@page
+@model PlaylistModel
+@{
+    ViewData["Title"] = "Playlist du jour";
+}
+
+@if (Model.Playlist == null)
+{
+    <p>Playlist introuvable.</p>
+}
+else
+{
+    <h1>Playlist du @Model.Playlist.Date.ToString("dd/MM/yyyy")</h1>
+
+    <p>Ambiance : <strong>@Model.Playlist.Ambiance?.Nom</strong></p>
+    <p>Il faisait @Model.Playlist.MeteoDuJour?.Temperature °C à Antananarivo.</p>
+
+    @if (Model.Playlist.Morceaux.Count == 0)
+    {
+        <p>Aucun morceau dans cette playlist.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var morceau in Model.Playlist.Morceaux)
+            {
+                <li>
+                    <img src="@morceau.Pochette" width="50" />
+                    @morceau.Titre - @morceau.Artiste
+                    <a href="@morceau.LienDeezer" target="_blank">Ouvrir dans Deezer</a>
+                </li>
+            }
+        </ul>
+    }
+}
+
+<p><a href="/">← Retour à l'accueil</a></p>
