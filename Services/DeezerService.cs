@@ -29,7 +29,8 @@ public class DeezerService {
                 Titre = item.Titre,
                 Artiste = item.Artiste?.Nom ?? "",
                 Pochette = item.Album?.Pochette ?? "",
-                LienDeezer = item.Lien
+                LienDeezer = item.Lien,
+                ImageArtiste = item.Artiste?.Image ?? ""
             });
         }
 
@@ -54,11 +55,14 @@ public class DeezerMorceauJson {
 
     [JsonPropertyName("link")]
     public string Lien { get; set; } = "";
+    
 }
 
 public class DeezerArtiste {
     [JsonPropertyName("name")]
     public string Nom { get; set; } = "";
+    [JsonPropertyName("picture_medium")]
+    public string Image { get; set; } = "";
 }
 
 public class DeezerAlbum {

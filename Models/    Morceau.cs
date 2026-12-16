@@ -23,4 +23,7 @@ public class Morceau{
 
     [ForeignKey("PlaylistDuJourId")]
     public PlaylistDuJour? PlaylistDuJour { get; set; }
+
+    [NotMapped]
+    public string ImageArtiste { get; set; } = "";
 }

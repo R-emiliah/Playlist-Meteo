@@ -21,6 +21,7 @@ else
         @foreach (var morceau in Model.Morceaux)
         {
             <li>@morceau.Titre - @morceau.Artiste</li>
+            <img src="@morceau.ImageArtiste" alt="@morceau.Artiste" />
         }
     </ul>
 }

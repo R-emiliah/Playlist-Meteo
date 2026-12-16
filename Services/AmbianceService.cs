@@ -24,7 +24,6 @@ public class AmbianceService {
     }
 
     // Trouve l'ambiance en base, par son nom. Exemple : "Calme".
-    // Si elle n'existe pas encore, on la crée.
     public async Task<Ambiance> GetOuCreerAmbianceAsync(string nom, string motCle) {
         var ambiance = await _context.Ambiances
             .FirstOrDefaultAsync(a => a.Nom == nom);
