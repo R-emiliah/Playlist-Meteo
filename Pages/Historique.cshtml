@@ -1,0 +1,28 @@
+@page
+@model HistoriqueModel
+@{
+    ViewData["Title"] = "Historique";
+}
+
+<h1>Historique</h1>
+<p>Toutes tes playlists du jour, de la plus récente à la plus ancienne.</p>
+
+<a href="/">Retour à l'accueil</a>
+<a href="/Recherche">Rechercher par date</a>
+
+@if (Model.Playlists.Count == 0) {
+    <p>Pas encore de playlist sauvée. Ouvre l'accueil une fois, elle se sauve toute seule.</p>
+}
+else {
+    <ul>
+        @foreach (var playlist in Model.Playlists) {
+            <li>
+                <strong>@playlist.Date.ToString("dd/MM/yyyy")</strong>
+                — @playlist.Ambiance?.Nom
+                — @playlist.MeteoDuJour?.Temperature °C
+                — @playlist.Morceaux.Count morceau(x)
+                <a href="/Playlist?id=@playlist.Id">Voir le détail</a>
+            </li>
+        }
+    </ul>
+}

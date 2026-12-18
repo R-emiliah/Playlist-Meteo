@@ -6,12 +6,10 @@ using Playlist_meteo.Models;
 
 namespace Playlist_meteo.Pages;
 
-public class PlaylistModel : PageModel
-{
+public class PlaylistModel : PageModel {
     private readonly PlaylistDbContext _context;
 
-    public PlaylistModel(PlaylistDbContext context)
-    {
+    public PlaylistModel(PlaylistDbContext context) {
         _context = context;
     }
 
@@ -19,8 +17,7 @@ public class PlaylistModel : PageModel
     public PlaylistDuJour? Playlist { get; set; }
 
     // On arrive ici avec /Playlist?id=1
-    public async Task<IActionResult> OnGetAsync(int id)
-    {
+    public async Task<IActionResult> OnGetAsync(int id) {
         Playlist = await _context.Playlists
             .Include(p => p.Ambiance)
             .Include(p => p.MeteoDuJour)

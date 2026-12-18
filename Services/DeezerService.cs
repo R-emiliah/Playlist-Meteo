@@ -55,6 +55,8 @@ public class DeezerMorceauJson {
 
     [JsonPropertyName("link")]
     public string Lien { get; set; } = "";
+    [JsonPropertyName("preview")]
+    public string Apercu { get; set; } = "";
     
 }
 
