@@ -10,6 +10,8 @@ public class Morceau{
     [Required]
     [MaxLength(100)]
     public string Titre { get; set; } = "";
+    [NotMapped]
+    public string Apercu { get; set; } = "";
 
     [Required]
     [MaxLength(100)]

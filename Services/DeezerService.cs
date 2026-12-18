@@ -30,7 +30,8 @@ public class DeezerService {
                 Artiste = item.Artiste?.Nom ?? "",
                 Pochette = item.Album?.Pochette ?? "",
                 LienDeezer = item.Lien,
-                ImageArtiste = item.Artiste?.Image ?? ""
+                ImageArtiste = item.Artiste?.Image ?? "",
+                Apercu = item.Apercu,
             });
         }
 
