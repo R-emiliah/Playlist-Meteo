@@ -2,18 +2,14 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Playlist du jour";
-    // Le 1er morceau sert pour le hero. S'il n'y en a pas, on ne montre pas le hero.
     var premier = Model.Morceaux.Count > 0 ? Model.Morceaux[0] : null;
-    // Photo du hero : la photo de l'artiste, sinon la pochette.
     var photoHero = premier != null
         ? (!string.IsNullOrEmpty(premier.ImageArtiste) ? premier.ImageArtiste : premier.Pochette)
         : "";
-    // Les 5 ambiances de ta règle, pour les onglets.
     var ambiances = new[] { "Calme", "Énergique", "Chill", "Intense", "Doux" };
 }
 
 <style>
-    /* Style Flava, juste pour cette page : fond pâle bleu-rose, dégradé bleu -> rouge */
     .flava { background: linear-gradient(180deg, #eef4ff 0%, #fff0f5 100%); border-radius: 20px; padding: 24px; font-family: sans-serif; color: #111; }
     .flava-nav { display: flex; gap: 18px; align-items: center; font-weight: bold; margin-bottom: 20px; }
     .flava-nav .logo { background: linear-gradient(90deg, #2563eb, #ef4444); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 22px; letter-spacing: 2px; }
@@ -46,7 +42,6 @@
         <a href="/Recherche">Recherche</a>
         <a href="/Favoris">Favoris</a>
 
-        @* BARRE DE RECHERCHE, comme les vrais sites : dans la barre du haut *@
         <form method="get" class="flava-search">
             <input type="search" name="q" placeholder="Rechercher un artiste, un titre..."
                    value="@Model.Recherche" />
@@ -54,15 +49,11 @@
         </form>
     </nav>
 
-    @* Si on a cherché quelque chose, on le dit, avec un lien pour effacer *@
-    @if (!string.IsNullOrWhiteSpace(Model.Recherche))
-    {
-        <p>@Model.Morceaux.Count résultat(s) pour « <strong>@Model.Recherche</strong> » — <a href="/">Effacer la recherche</a></p>
+    @if (!string.IsNullOrWhiteSpace(Model.Recherche)) {
+        <p>@Model.Morceaux.Count résultats pour « <strong>@Model.Recherche</strong> » — <a href="/">Effacer la recherche</a></p>
     }
 
-    @if (premier != null)
-    {
-        @* HERO, style Flava : grande photo de l'artiste + ambiance du jour *@
+    @if (premier != null) {
         <div class="flava-hero">
             <img src="@photoHero" alt="@premier.Artiste" />
             <div>
@@ -70,47 +61,44 @@
                 <h1>@Model.Ambiance</h1>
                 <p>Ambiance du jour, mot-clé Deezer : <strong>@Model.MotCle</strong></p>
                 <p>En vedette : <strong>@premier.Artiste</strong> — @premier.Titre</p>
-                @* LECTEUR AUDIO : le bouton Play est le petit triangle ▶ dans le lecteur.
-                   Il faut cliquer dessus, le son ne démarre pas tout seul. *@
-                @if (!string.IsNullOrEmpty(premier.Apercu))
-                {
+
+                @if (!string.IsNullOrEmpty(premier.Apercu)) {
                     <audio controls src="@premier.Apercu"></audio>
                 }
                 <a class="flava-btn" href="@premier.LienDeezer" target="_blank">Ouvrir dans Deezer</a>
             </div>
         </div>
     }
-    else
-    {
+    else {
         <h1>@Model.Ambiance</h1>
         <p>Il fait @Model.Temperature °C à Antananarivo.</p>
         <p>Les morceaux arrivent juste après, avec le service Deezer.</p>
     }
 
-    @* ONGLETS d'ambiance : l'ambiance du jour est en dégradé bleu -> rouge *@
     <div class="flava-tabs">
-        @foreach (var a in ambiances)
-        {
+        @foreach (var a in ambiances) {
             <span class="@(a == Model.Ambiance ? "actif" : "")">@a</span>
         }
     </div>
 
-    @* CARTES CARRÉES d'artistes, style Flava : photo de l'artiste, sinon pochette *@
-    @if (Model.Morceaux.Count > 0)
-    {
+    @if (Model.Morceaux.Count > 0) {
         <div class="flava-grille">
-            @foreach (var morceau in Model.Morceaux)
-            {
+            @foreach (var morceau in Model.Morceaux) {
                 var photo = !string.IsNullOrEmpty(morceau.ImageArtiste) ? morceau.ImageArtiste : morceau.Pochette;
                 <div class="flava-carte">
                     <img src="@photo" alt="@morceau.Artiste" />
                     <h3>@morceau.Artiste</h3>
                     <p>@morceau.Titre</p>
-                    @* LECTEUR AUDIO, sur chaque carte : le bouton Play, c'est le ▶ *@
-                    @if (!string.IsNullOrEmpty(morceau.Apercu))
-                    {
+                    @if (!string.IsNullOrEmpty(morceau.Apercu)) {
                         <audio controls src="@morceau.Apercu"></audio>
                     }
+                    <form method="post" asp-page-handler="AjouterFavori">
+                        <input type="hidden" name="titre" value="@morceau.Titre" />
+                        <input type="hidden" name="artiste" value="@morceau.Artiste" />
+                        <input type="hidden" name="pochette" value="@morceau.Pochette" />
+                        <input type="hidden" name="lienDeezer" value="@morceau.LienDeezer" />
+                        <button type="submit">♥ Ajouter aux favoris</button>
+                    </form>
                     <a href="@morceau.LienDeezer" target="_blank">Ouvrir dans Deezer</a>
                 </div>
             }

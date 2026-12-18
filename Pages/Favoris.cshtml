@@ -1,0 +1,31 @@
+@page
+@model FavorisModel
+@{
+    ViewData["Title"] = "Favoris";
+}
+
+<h1>Favoris</h1>
+<p>Tes morceaux aimés, du plus récent au plus ancien.</p>
+
+<a href="/">Retour à l'accueil</a>
+<a href="/Historique">Historique</a>
+
+@if (Model.Favoris.Count == 0) {
+    <p>Pas encore de favoris. Ouvre le détail d'une playlist et clique sur « ♥ Ajouter aux favoris ».</p>
+}
+else {
+    <ul>
+        @foreach (var favori in Model.Favoris) {
+            <li>
+                <img src="@favori.Morceau?.Pochette" width="50" />
+                @favori.Morceau?.Titre - @favori.Morceau?.Artiste
+                — ajouté le @favori.DateAjout.ToString("dd/MM/yyyy")
+                <a href="@favori.Morceau?.LienDeezer" target="_blank">Ouvrir dans Deezer</a>
+                <form method="post" asp-page-handler="Supprimer" style="display:inline">
+                    <input type="hidden" name="id" value="@favori.Id" />
+                    <button type="submit">Retirer</button>
+                </form>
+            </li>
+        }
+    </ul>
+}

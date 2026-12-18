@@ -21,7 +21,6 @@ public class DeezerService {
 
         var morceaux = new List<Morceau>();
 
-        // Si Deezer ne répond rien,liste vide, pas d'erreur.
         if (reponse?.Data == null) return morceaux;
 
         foreach (var item in reponse.Data) {

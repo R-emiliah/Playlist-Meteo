@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Playlist_meteo.Data;
 using Playlist_meteo.Models;
@@ -47,6 +48,43 @@ public class IndexModel : PageModel {
         else {
             Morceaux = await _deezer.RechercherMorceauxAsync(q);
         }
+    }
+
+
+    public async Task<IActionResult> OnPostAjouterFavoriAsync(string titre, string artiste, string pochette, string lienDeezer) {
+        var morceau = await _context.Morceaux
+            .FirstOrDefaultAsync(m => m.Titre == titre && m.Artiste == artiste);
+
+        if (morceau == null) {
+            var aujourdHui = DateOnly.FromDateTime(DateTime.Today);
+            var playlist = await _context.Playlists
+                .FirstOrDefaultAsync(p => p.Date == aujourdHui);
+            // Si la playlist d'aujourd'hui n'est pas encore sauvée,
+            // on ne peut pas ajouter de favori : on revient à l'accueil.
+            if (playlist == null) return RedirectToPage();
+
+            morceau = new Morceau {
+                Titre = titre,
+                Artiste = artiste,
+                Pochette = pochette,
+                LienDeezer = lienDeezer,
+                PlaylistDuJourId = playlist.Id
+            };
+            _context.Morceaux.Add(morceau);
+            await _context.SaveChangesAsync();
+        }
+
+        var existe = await _context.Favoris
+            .AnyAsync(f => f.MorceauId == morceau.Id);
+        if (!existe) {
+            _context.Favoris.Add(new Favori {
+                MorceauId = morceau.Id,
+                DateAjout = DateTime.Now
+            });
+            await _context.SaveChangesAsync();
+        }
+
+        return RedirectToPage("/Favoris");
     }
 
     private async Task SauverPlaylistDuJourAsync() {
