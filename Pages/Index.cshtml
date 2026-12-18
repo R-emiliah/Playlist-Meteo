@@ -2,26 +2,93 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Playlist du jour";
+    var premier = Model.Morceaux.Count > 0 ? Model.Morceaux[0] : null;
+    // Photo du hero : la photo de l'artiste, sinon la pochette.
+    var photoHero = premier != null
+        ? (!string.IsNullOrEmpty(premier.ImageArtiste) ? premier.ImageArtiste : premier.Pochette)
+        : "";
+    var ambiances = new[] { "Calme", "Énergique", "Chill", "Intense", "Doux" };
 }
 
-<h1>Playlist du jour</h1>
+<style>
+    .flava { background: linear-gradient(180deg, #eef4ff 0%, #fff0f5 100%); border-radius: 20px; padding: 24px; font-family: sans-serif; color: #111; }
+    .flava-nav { display: flex; gap: 18px; align-items: center; font-weight: bold; margin-bottom: 20px; }
+    .flava-nav .logo { background: linear-gradient(90deg, #2563eb, #ef4444); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 22px; letter-spacing: 2px; }
+    .flava-nav a { color: #111; text-decoration: none; font-weight: normal; }
+    .flava-hero { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+    .flava-hero h1 { font-size: 36px; letter-spacing: 2px; margin: 0 0 8px 0; text-transform: uppercase; }
+    .flava-hero img { width: 250px; height: 250px; object-fit: cover; border-radius: 20px; border: 4px solid transparent; background: linear-gradient(90deg, #2563eb, #ef4444) border-box; }
+    .flava-btn { display: inline-block; background: linear-gradient(90deg, #2563eb, #ef4444); color: #fff; padding: 10px 18px; border-radius: 999px; text-decoration: none; font-weight: bold; }
+    .flava-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: 24px 0; }
+    .flava-tabs span { padding: 8px 16px; border-radius: 999px; background: #fff; border: 1px solid #ddd; }
+    .flava-tabs span.actif { background: linear-gradient(90deg, #2563eb, #ef4444); color: #fff; border: none; font-weight: bold; }
+    .flava-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+    .flava-carte { background: #fff; border-radius: 16px; padding: 12px; text-align: center; }
+    .flava-carte img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+    .flava-carte h3 { margin: 10px 0 4px 0; font-size: 16px; }
+    .flava-carte p { margin: 0 0 10px 0; color: #555; }
+    .flava-carte a { color: #2563eb; font-weight: bold; text-decoration: none; }
+    .flava-search { display: flex; gap: 8px; margin-left: auto; }
+    .flava-search input { padding: 8px 14px; border-radius: 999px; border: 1px solid #ddd; width: 220px; }
+    .flava-search button { padding: 8px 16px; border-radius: 999px; border: none; background: linear-gradient(90deg, #2563eb, #ef4444); color: #fff; font-weight: bold; cursor: pointer; }
+</style>
 
-<p>Il fait @Model.Temperature °C à Antananarivo.</p>
-<p>Code météo : @Model.CodeMeteo</p>
-<p>Ambiance du jour : <strong>@Model.Ambiance</strong></p>
-<p>Mot-clé Deezer : @Model.MotCle</p>
+<div class="flava">
+    <nav class="flava-nav">
+        <span class="logo">PLAYLIST MÉTÉO</span>
+        <a href="/">Accueil</a>
+        <a href="/Historique">Historique</a>
+        <a href="/Recherche">Recherche</a>
+        <a href="/Favoris">Favoris</a>
 
-@if (Model.Morceaux.Count == 0)
-{
-    <p>Les morceaux arrivent juste après, avec le service Deezer.</p>
-}
-else
-{
-    <ul>
-        @foreach (var morceau in Model.Morceaux)
-        {
-            <li>@morceau.Titre - @morceau.Artiste</li>
-            <img src="@morceau.ImageArtiste" alt="@morceau.Artiste" />
+        <form method="get" class="flava-search">
+            <input type="search" name="q" placeholder="Rechercher un artiste, un titre..."
+                   value="@Model.Recherche" />
+            <button type="submit">Rechercher</button>
+        </form>
+    </nav>
+
+    @* Si on a cherché quelque chose, on le dit, avec un lien pour effacer *@
+    @if (!string.IsNullOrWhiteSpace(Model.Recherche)) {
+        <p>@Model.Morceaux.Count résultats pour « <strong>@Model.Recherche</strong> » — <a href="/">Effacer la recherche</a></p>
+    }
+
+    @if (premier != null) {
+        <div class="flava-hero">
+            <img src="@photoHero" alt="@premier.Artiste" />
+            <div>
+                <p>@DateTime.Now.ToString("dd/MM/yyyy") — Antananarivo — @Model.Temperature °C</p>
+                <h1>@Model.Ambiance</h1>
+                <p>Ambiance du jour, mot-clé Deezer : <strong>@Model.MotCle</strong></p>
+                <p>En vedette : <strong>@premier.Artiste</strong> — @premier.Titre</p>
+                <a class="flava-btn" href="@premier.LienDeezer" target="_blank">Ouvrir dans Deezer</a>
+            </div>
+        </div>
+    }
+    else {
+        <h1>@Model.Ambiance</h1>
+        <p>Il fait @Model.Temperature °C à Antananarivo.</p>
+        <p>Les morceaux arrivent juste après, avec le service Deezer.</p>
+    }
+
+    <div class="flava-tabs">
+        @foreach (var a in ambiances) {
+            <span class="@(a == Model.Ambiance ? "actif" : "")">@a</span>
         }
-    </ul>
-}
+    </div>
+
+    @if (Model.Morceaux.Count > 0) {
+        <div class="flava-grille">
+            @foreach (var morceau in Model.Morceaux) {
+                var photo = !string.IsNullOrEmpty(morceau.ImageArtiste) ? morceau.ImageArtiste : morceau.Pochette;
+                <div class="flava-carte">
+                    <img src="@photo" alt="@morceau.Artiste" />
+                    <h3>@morceau.Artiste</h3>
+                    <p>@morceau.Titre</p>
+                    <a href="@morceau.LienDeezer" target="_blank">Ouvrir dans Deezer</a>
+                </div>
+            }
+        </div>
+    }
+</div>
+

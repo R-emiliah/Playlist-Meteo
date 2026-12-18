@@ -1,0 +1,44 @@
+@page
+@model RechercheModel
+@{
+    ViewData["Title"] = "Recherche par date";
+}
+
+<h1>Recherche par date</h1>
+
+<form method="get">
+    <label for="date">Choisis une date :</label>
+    <input type="date" id="date" name="DateRecherchee"
+           value="@(Model.DateRecherchee?.ToString("yyyy-MM-dd"))" />
+
+    <button type="submit">Rechercher</button>
+
+    <a href="/Recherche">Effacer</a>
+
+    <a href="/">Retour à l'accueil</a>
+</form>
+
+@* Si une date a été tapée, on montre le résultat *@
+@if (Model.DateRecherchee != null) {
+    if (Model.Resultat == null) {
+        <p>Pas de playlist pour le @Model.DateRecherchee.Value.ToString("dd/MM/yyyy").</p>
+        <a href="/">Voir la playlist du jour</a>
+    }
+    else {
+        <h2>Playlist du @Model.Resultat.Date.ToString("dd/MM/yyyy")</h2>
+        <p>Ambiance : <strong>@Model.Resultat.Ambiance?.Nom</strong></p>
+        <p>Température : @Model.Resultat.MeteoDuJour?.Temperature °C</p>
+
+        @if (Model.Resultat.Morceaux.Count > 0)
+        {
+            <ul>
+                @foreach (var morceau in Model.Resultat.Morceaux) {
+                    <li>@morceau.Titre — @morceau.Artiste</li>
+                }
+            </ul>
+        }
+
+        @* ouvre la page Playlist, avec l'id *@
+        <a href="/Playlist?id=@Model.Resultat.Id">Voir le détail</a>
+    }
+}
